@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+__pycache__/
+in-*
+*.nii
+*.nii.gz
+*.mat
+cortex.csv
+cortex-winners.npz
+*.bin.gz
+regions.json
+manifest.csv
+viewer.bundle.js
+
+/Brain_Puzzle.html

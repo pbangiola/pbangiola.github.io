@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Puzzle</title>
+<style>
+:root{color-scheme:dark;--bg:#11151d;--panel:#1a202b;--line:#333d4e;--text:#f5f1e8;--muted:#b9c0d0;--gold:#f6c885}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1500px;margin:auto;padding:22px clamp(12px,3vw,42px) 36px}
+header{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}
+h1{font-size:clamp(30px,4.5vw,54px);font-weight:680;letter-spacing:-.05em;line-height:1;margin:0 0 8px}
+h2,h3,p{margin:0}h2{font-size:16px}h3{font-size:17px;line-height:1.25}
+header p,small,.muted{color:var(--muted)}a{color:var(--gold)}
+button,select,input{font:inherit}button,select,input[type=search]{background:#232b38;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;min-height:36px}
+button{cursor:pointer}button:hover:not(:disabled),.piece-row:hover{background:#354156}
+button:disabled{cursor:default;opacity:.55}
+button.primary{background:var(--gold);color:#221b12;font-weight:680;border-color:transparent}
+button.primary:hover:not(:disabled){background:#ffdfad}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=checkbox],input[type=range]{accent-color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,340px);gap:12px}
+.view-panel,.controls{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+.view-panel{display:flex;flex-direction:column;min-width:0}
+.toolbar{padding:10px 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar label{display:flex;align-items:center;gap:8px}.toolbar select{max-width:100%}
+#stage{position:relative;flex:1;min-height:clamp(405px,63vh,740px);background:radial-gradient(ellipse at 48% 39%,#2b3547,#10151e 76%);overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#loading{position:absolute;inset:40% 10%;text-align:center;pointer-events:none}
+.hud{position:absolute;bottom:10px;left:13px;color:var(--muted);font-size:12px;pointer-events:none}
+.below{border-top:1px solid var(--line);padding:10px 13px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:58px}
+.below small{min-width:140px}
+.controls{display:flex;flex-direction:column;gap:12px;padding:14px;min-height:0}
+.controls section+section{border-top:1px solid var(--line);padding-top:11px}
+#layer-list,#presets,.actions{display:flex;flex-wrap:wrap;gap:6px}
+#layer-list{padding-top:8px}#layer-list label{display:flex;align-items:center;gap:5px;font-size:13px;background:#262f3d;padding:4px 6px;border-radius:5px}
+#presets{padding-top:8px}#presets button{font-size:12px;min-height:29px;padding:3px 7px}
+.range{margin-top:9px;display:grid;grid-template-columns:auto minmax(50px,1fr);gap:12px;align-items:center;font-size:13px}
+#detail{background:#212b39;border-radius:8px;padding:10px}
+#piece-meta{font-size:12px;margin-top:4px}.actions{margin-top:8px}.actions button{font-size:12px;min-height:31px}
+.list-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}.list-heading label{font-size:13px}
+#query{width:100%;margin:7px 0}
+#piece-list{max-height:clamp(180px,28vh,360px);overflow:auto;scrollbar-color:#526079 transparent}
+.piece-row{display:grid;width:100%;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;text-align:left;margin:0;padding:7px 6px;background:transparent;border:0;min-height:30px;font-size:13px}
+.piece-row.selected{background:#414050;color:#ffe4b6}
+.swatch{width:7px;height:12px;border-radius:3px}.piece-row small{font-size:11px;white-space:nowrap}
+#source-notes{margin:14px 0 0;color:var(--muted);font-size:13px}
+#source-notes summary{cursor:pointer;color:var(--text);font-weight:650}
+#source-notes p{max-width:100ch;margin:8px 0}
+@media(max-width:780px){main{padding-top:14px}.layout{grid-template-columns:1fr}#stage{min-height:clamp(340px,54vh,560px)}header{align-items:start;flex-direction:column}#piece-list{max-height:235px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="workspace" inert>
+<header><div><h1>Brain Puzzle</h1><p>Take apart the brain by lobe, region, or layer.</p></div><p id="visible-count" class="muted" aria-live="polite"></p></header>
+<div class="layout">
+<div class="view-panel">
+  <div class="toolbar">
+    <label>Pick <select id="mode"><option value="groups">Lobes &amp; groups</option><option value="pieces">Individual pieces</option></select></label>
+    <label>View <select id="view"><option>Oblique</option><option>Left</option><option>Right</option><option>Front</option><option>Top</option><option>Back</option></select></label>
+    <button id="fit" type="button">Recenter</button>
+  </div>
+  <div id="stage"><p id="loading" role="status">Loading the brain model…</p><p class="hud">Drag to rotate · Scroll or pinch to zoom · Click to select</p></div>
+  <div class="below"><button id="export-all" type="button">Download all STLs</button><small id="export-status" role="status">Meshes use shared millimeter coordinates.</small></div>
+</div>
+<aside class="controls">
+  <section aria-label="Assembly controls">
+    <h2>Assembly</h2>
+    <div id="layer-list"></div>
+    <div id="presets"></div>
+    <label class="range">Explode <input id="explode" type="range" min="0" max="100" value="0"></label>
+  </section>
+  <section id="detail" aria-label="Selected anatomy" hidden>
+    <h3 id="piece-title"></h3>
+    <p id="piece-meta" class="muted"></p>
+    <div class="actions"><button id="lift" class="primary" type="button">Lift out</button><button id="solo" type="button">Isolate</button><button id="export" type="button">Export selection</button></div>
+  </section>
+  <section aria-label="Piece directory">
+    <div class="list-heading"><h2>Find a piece</h2><label><input type="checkbox" id="tray"> Tray (<span id="tray-count">0</span>)</label></div>
+    <input id="query" type="search" aria-label="Search anatomy" placeholder="Search gyri, nuclei, lobes…">
+    <div id="piece-list"></div>
+  </section>
+</aside>
+</div>
+<details id="source-notes">
+  <summary>Model sources and print status</summary>
+  <p>Brain Puzzle is a digital concept assembly in MNI152NLin6Asym coordinates. Downloaded STLs are closed anatomical meshes at the template’s native scale. They may contain disconnected islands. The parts have zero nominal fit clearance and the exports need print engineering for clearances, connectors, and collision-free removal. Lobe selection moves the existing cortical pieces as a group. The digital tray tracks pieces you lift out.</p>
+  <p>The cortex uses the highest-probability parcel in the CANlab volumetric Destrieux data inside a probability mask. The white-matter cores and whole brainstem come from thresholded Harvard–Oxford labels. The midbrain, pons, and medulla divisions use approximate horizontal cuts. Deep cerebral structures use the highest-probability Tian S4 label. Cerebellar lobules and nuclei use Diedrichsen’s MNI-space anatomical labels. A single labeled 1 mm grid resolves overlaps between sources before meshing. Borders at three-way junctions can have small mesh gaps or overlaps.</p>
+  <p><a href="https://github.com/canlab/Neuroimaging_Pattern_Masks/tree/master/Atlases_and_parcellations/2009_destrieux">Destrieux</a> · <a href="https://github.com/canlab/Neuroimaging_Pattern_Masks/tree/master/Atlases_and_parcellations/2020_Tian_subcortical_v1.1">Tian</a> (<a href="https://doi.org/10.1038/s41593-020-00711-6">Tian et al., 2020</a>) · <a href="https://github.com/templateflow/tpl-MNI152NLin6Asym">Harvard–Oxford in TemplateFlow</a> · <a href="https://github.com/DiedrichsenLab/cerebellar_atlases/tree/master/Diedrichsen_2009">Diedrichsen</a></p>
+</details>
+</main>
+<script type="application/octet-stream" id="geometry">__GEOMETRY__</script>
+<script type="application/octet-stream" id="full-geometry">__FULL__</script>
+<script>__APP__</script>
+</body>
+</html>

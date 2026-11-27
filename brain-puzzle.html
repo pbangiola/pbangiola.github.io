@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive 241-piece brain atlas by Paul Bangiola and a companion to How to Hotwire a Brain.">
+  <title>Brain Puzzle | Paul Bangiola</title>
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="shell">
+    <nav class="topnav" aria-label="Main navigation">
+      <a class="name" href="index.html">Paul Bangiola</a>
+      <div class="navlinks">
+        <a href="index.html#projects" aria-current="page">Projects</a>
+        <a href="about.html">About</a>
+        <a href="resume.html">Resume</a>
+      </div>
+    </nav>
+    <main id="content">
+      <header class="hero">
+        <p class="eyebrow">Neuroscience · 3D anatomy</p>
+        <h1>Brain Puzzle</h1>
+        <p class="lead">Take apart a brain one lobe or gyrus at a time.</p>
+        <p class="intro">The interactive atlas has 241 pieces. Lift out part of the cortex, look beneath the white matter, or explore the deep nuclei, cerebellum, and brainstem. You can put any piece back or export it as an STL.</p>
+        <div class="actions">
+          <a class="button primary" href="brain-puzzle/viewer.html">Open the interactive atlas</a>
+        </div>
+      </header>
+      <section aria-labelledby="connection">
+        <div class="section-intro"><h2 id="connection">From the reading brain to the 3D atlas</h2></div>
+        <p>I built <a href="reading-brain.html">How to Hotwire a Brain</a> for an interview presentation on the science of reading. I wanted to show what changes when a child learns to connect marks on a page with the spoken language they already know. The presentation follows the processes of listening, speaking, and reading. Building it made me want a way to look more closely at the anatomy behind those pathways.</p>
+        <p>Try tracing a printed word in the reading project, then find the left fusiform gyrus in the atlas. The atlas shows the shape and position of the larger gyrus that contains the region discussed in the reading project. Lift away nearby pieces to see how the cortex sits over the white matter and deep structures.</p>
+      </section>
+      <section aria-labelledby="credits">
+        <div class="section-intro"><h2 id="credits">Atlas sources</h2></div>
+        <p>The model uses the CANlab volumetric Destrieux atlas for the cortex, Tian Scale IV for the deep cerebral nuclei, Harvard–Oxford for cerebral white matter and the brainstem outline, and the Diedrichsen anatomical atlas for the cerebellum. The brainstem cuts are approximate. The STL files represent the anatomy at a common scale and still need fit clearances and connectors for a physical puzzle.</p>
+        <p><a href="https://github.com/pbangiola/pbangiola.github.io/tree/main/brain-puzzle">Build code, source datasets, and citations</a> · <a href="brain-puzzle/Piece_Index.csv">Piece index</a></p>
+      </section>
+    </main>
+    <footer class="sitefooter">
+      <p>Paul Bangiola · Oak Park, Illinois</p>
+      <div><a href="index.html#projects">All projects</a> · <a href="reading-brain.html">How to Hotwire a Brain</a></div>
+    </footer>
+  </div>
+</body>
+</html>

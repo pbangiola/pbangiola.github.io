@@ -1,0 +1,9 @@
+{
+  "name": "brain-puzzle",
+  "private": true,
+  "scripts": {
+    "bundle": "esbuild viewer.js --bundle --format=iife --alias:three=./node_modules/three/src/Three.js --minify --outfile=viewer.bundle.js"
+  },
+  "dependencies": {"three": "0.180.0"},
+  "devDependencies": {"esbuild": "0.25.12"}
+}
