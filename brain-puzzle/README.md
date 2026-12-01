@@ -1,12 +1,12 @@
 # Brain Puzzle
 
-An interactive, offline 3D brain puzzle with 241 pieces. Lift out lobes or individual anatomical regions, return them from the tray, and export STLs.
+An interactive, offline 3D brain puzzle with 173 pieces. Lift out lobes or individual anatomical regions, return them from the tray, and export STLs.
 
 Open the [hosted viewer](https://pbangiola.github.io/brain-puzzle/viewer.html) in a recent WebGL 2 browser. The hosted version loads the full-resolution export geometry on demand. The build instructions below also produce a standalone HTML file that runs offline without Blender. [Piece_Index.csv](Piece_Index.csv) lists the parts.
 
 - In **Lobes & groups** mode, select a lobe or deep structure group. Use **Lift out** and **Put back** to take the assembly apart and reassemble it.
 - Choose **Individual pieces**, search for a named region, or use **Deep view** to reveal structures inside the cortex and white matter.
-- Export an individual STL, a group, or all 241 pieces in common MNI152NLin6Asym RAS millimeter coordinates. The on-screen model uses a simplified mesh and exports use the original mesh.
+- Export an individual STL, a group, or all 173 pieces in common MNI152NLin6Asym RAS millimeter coordinates. The on-screen model uses a simplified mesh and exports use the original mesh.
 
 The closed meshes describe anatomy. Some parts have disconnected islands, and the midbrain, pons, and medulla are approximate cuts. A physical puzzle still needs tolerances, connectors, and a collision-checked removal sequence.
 

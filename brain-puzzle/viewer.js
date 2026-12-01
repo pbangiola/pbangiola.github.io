@@ -6,7 +6,7 @@ import regions from './regions.json';
 const $ = id => document.getElementById(id);
 const colors = {
   'Frontal lobe':'#ec9b75','Parietal lobe':'#e2bf6f','Temporal lobe':'#69baae',
-  'Occipital lobe':'#9d96e3','Insula & fissure':'#68a3db','Limbic cortex':'#d487ab',
+  'Occipital lobe':'#9d96e3','Insula':'#68a3db','Limbic cortex':'#d487ab',
   'White matter':'#eee7cf','Basal ganglia':'#e48b73','Thalamus':'#bc97e2',
   'Amygdala':'#eea3bf','Hippocampus':'#67cbbb','Cerebellar lobules':'#bd8468',
   'Cerebellar nuclei':'#ffc783','Brainstem':'#7cc3a4'

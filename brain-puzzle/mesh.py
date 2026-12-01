@@ -26,7 +26,7 @@ def fixed_volume(image):
 regions = []
 partition = np.zeros(shape, np.uint16)
 
-def add(name, code, group, side, mask, source, minimum=6):
+def add(name, code, group, side, mask, source, minimum=6, reserve_only=False):
     bounds = ndi.find_objects(mask, max_label=1)[0] if mask.any() else None
     if bounds is None:
         raise ValueError(f"Empty parcel: {code}")
@@ -41,7 +41,9 @@ def add(name, code, group, side, mask, source, minimum=6):
                   voxels=int(clean.sum()), components=int(keep.sum()))
     idx = len(regions) + 1
     assert not np.any(partition[bounds][clean])
-    partition[bounds][clean] = idx
+    partition[bounds][clean] = idx if not reserve_only else np.iinfo(partition.dtype).max
+    if reserve_only:
+        return
     padded = np.pad(clean, 2).astype(np.float32)
     # The binary half-voxel contour preserves the interface of large shared faces.
     for sigma in (0, .45, .60):
@@ -64,7 +66,7 @@ def add(name, code, group, side, mask, source, minimum=6):
     geodata.write(model.faces.astype("<u4").tobytes())
 
 def cortical_group(idx):
-    if idx in {17,18,39,40,41,48,49,50}: return "Insula & fissure"
+    if idx in {17,18,39,40,41,48,49,50}: return "Insula"
     if idx in {6,7,8,9,10,23,32,47,67}: return "Limbic cortex"
     if idx in {2,11,19,20,21,22,43,45,58,59,60,61,62,66}: return "Occipital lobe"
     if idx in {33,34,35,36,37,38,44,51,52,73,74,75}: return "Temporal lobe"
@@ -135,7 +137,10 @@ with gzip.open("geometry.bin.gz","wb",compresslevel=6) as geodata:
         if not np.any((cortex==channel)&visible):
             print("Omitted empty cortical channel:",idx,key,flush=True)
             continue
-        add(name,key,group,side,(cortex==channel)&visible,"Destrieux")
+        # Preserve the space occupied by standalone sulcal parcels so
+        # the white-matter pieces do not fill the exposed grooves.
+        reserve_only = key[2:].startswith(("S_", "Lat_Fis-"))
+        add(name,key,group,side,(cortex==channel)&visible,"Destrieux",reserve_only=reserve_only)
     for idx,side in [(1,"Left"),(12,"Right")]:
         add("Cerebral white-matter core", "WM-"+side,"White matter",side,
             (ox==idx)&(partition==0),"Harvard–Oxford",minimum=24)
